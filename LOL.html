@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบส่งงานออนไลน์ - วิทยาลัยเทคนิคปัว</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body { 
+            font-family: 'Sarabun', sans-serif; 
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .success-animation {
+            animation: bounce 0.6s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-2xl">
+        <div class="container mx-auto px-6 py-8">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="text-center md:text-left mb-4 md:mb-0">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-2">📚 ระบบส่งงานออนไลน์</h1>
+                    <p class="text-xl opacity-90">วิทยาลัยเทคนิคปัว - สาขาเทคโนโลยีสารสนเทศ</p>
+                    <p class="text-lg opacity-80 mt-1">👨‍🏫 ครูผู้สอน: ศาสตราจารย์ วรากร คำของ</p>
+                </div>
+                <div class="bg-white bg-opacity-20 backdrop-blur-sm rounded-2xl p-6 text-center">
+                    <p class="text-sm opacity-90 mb-1">งานทั้งหมดในระบบ</p>
+                    <p class="text-4xl font-bold" id="totalAssignments">0</p>
+                    <p class="text-sm opacity-80">งาน</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Navigation Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <button onclick="showTab('submit')" id="submitTab" class="nav-card bg-blue-500 text-white p-6 rounded-2xl text-center card-hover shadow-lg">
+                <div class="text-3xl mb-2">📝</div>
+                <div class="font-semibold">ส่งงาน</div>
+            </button>
+            <button onclick="showTab('all')" id="allTab" class="nav-card bg-white text-gray-700 p-6 rounded-2xl text-center card-hover shadow-lg border-2 border-gray-200">
+                <div class="text-3xl mb-2">📋</div>
+                <div class="font-semibold">งานทั้งหมด</div>
+            </button>
+            <button onclick="showTab('stats')" id="statsTab" class="nav-card bg-white text-gray-700 p-6 rounded-2xl text-center card-hover shadow-lg border-2 border-gray-200">
+                <div class="text-3xl mb-2">📊</div>
+                <div class="font-semibold">สถิติ</div>
+            </button>
+            <button onclick="showTab('students')" id="studentsTab" class="nav-card bg-white text-gray-700 p-6 rounded-2xl text-center card-hover shadow-lg border-2 border-gray-200">
+                <div class="text-3xl mb-2">👥</div>
+                <div class="font-semibold">นักเรียน</div>
+            </button>
+        </div>
+
+        <!-- Submit Assignment Tab -->
+        <div id="submitContent" class="tab-content active">
+            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">📝 ส่งงานใหม่</h2>
+                    <p class="text-gray-600">กรอกข้อมูลงานที่ต้องการส่ง</p>
+                </div>
+                
+                <form id="assignmentForm" class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700">👤 ชื่อนักเรียน</label>
+                            <select id="studentName" required class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                                <option value="">เลือกนักเรียน</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700">📚 ประเภทงาน</label>
+                            <select id="assignmentType" required class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                                <option value="">เลือกประเภทงาน</option>
+                                <option value="💻 งานเขียนโปรแกรมภาษา C#">💻 งานเขียนโปรแกรมภาษา C#</option>
+                                <option value="🐍 งานเขียนโปรแกรมภาษา Python">🐍 งานเขียนโปรแกรมภาษา Python</option>
+                                <option value="☕ งานเขียนโปรแกรมภาษา Java">☕ งานเขียนโปรแกรมภาษา Java</option>
+                                <option value="🌐 งานพัฒนาเว็บไซต์">🌐 งานพัฒนาเว็บไซต์</option>
+                                <option value="🗄️ งานออกแบบฐานข้อมูล">🗄️ งานออกแบบฐานข้อมูล</option>
+                                <option value="📱 งานพัฒนาแอปพลิเคชัน">📱 งานพัฒนาแอปพลิเคชัน</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-gray-700">📋 หัวข้องาน</label>
+                        <input type="text" id="assignmentTitle" required class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="ระบุหัวข้องานที่ส่ง">
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-gray-700">📝 รายละเอียดงาน</label>
+                        <textarea id="assignmentDescription" rows="4" class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="อธิบายรายละเอียดของงาน เทคนิคที่ใช้ หรือปัญหาที่พบ"></textarea>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700">📅 วันที่ส่ง</label>
+                            <input type="date" id="submissionDate" required class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700">⭐ คะแนน</label>
+                            <input type="number" id="score" min="0" max="100" class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="0-100">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700">⏱️ เวลาที่ใช้ (ชั่วโมง)</label>
+                            <input type="number" id="timeSpent" min="0" step="0.5" class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="เช่น 2.5">
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-gray-700">💭 หมายเหตุ</label>
+                        <textarea id="notes" rows="3" class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="หมายเหตุเพิ่มเติม ความคิดเห็น หรือข้อเสนอแนะ"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 px-8 rounded-xl font-semibold text-lg hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                        🚀 บันทึกงาน
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- All Assignments Tab -->
+        <div id="allContent" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">📋 งานทั้งหมด</h2>
+                    <p class="text-gray-600">รายการงานที่ส่งแล้วทั้งหมด</p>
+                </div>
+                
+                <div class="mb-6">
+                    <input type="text" id="searchAssignments" placeholder="🔍 ค้นหางาน..." class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-blue-50 to-purple-50">
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 rounded-tl-xl">#</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">นักเรียน</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">งาน</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">วันที่ส่ง</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">คะแนน</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 rounded-tr-xl">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignmentsTable" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                                    <div class="text-6xl mb-4">📭</div>
+                                    <p class="text-lg">ยังไม่มีงานในระบบ</p>
+                                    <p class="text-sm">เริ่มส่งงานแรกของคุณกันเถอะ!</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Tab -->
+        <div id="statsContent" class="tab-content">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-6 rounded-2xl card-hover">
+                    <div class="text-3xl mb-2">📊</div>
+                    <div class="text-2xl font-bold" id="totalSubmissions">0</div>
+                    <div class="text-sm opacity-90">งานทั้งหมด</div>
+                </div>
+                <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-6 rounded-2xl card-hover">
+                    <div class="text-3xl mb-2">⭐</div>
+                    <div class="text-2xl font-bold" id="averageScore">0</div>
+                    <div class="text-sm opacity-90">คะแนนเฉลี่ย</div>
+                </div>
+                <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-6 rounded-2xl card-hover">
+                    <div class="text-3xl mb-2">👥</div>
+                    <div class="text-2xl font-bold" id="activeStudents">0</div>
+                    <div class="text-sm opacity-90">นักเรียนที่ส่งงาน</div>
+                </div>
+                <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white p-6 rounded-2xl card-hover">
+                    <div class="text-3xl mb-2">📅</div>
+                    <div class="text-2xl font-bold" id="thisWeekSubmissions">0</div>
+                    <div class="text-sm opacity-90">งานสัปดาห์นี้</div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">📈 สถิติรายประเภทงาน</h3>
+                <div id="typeStats" class="space-y-4">
+                    <p class="text-gray-500 text-center py-8">ยังไม่มีข้อมูลสถิติ</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Management Tab -->
+        <div id="studentsContent" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">👥 จัดการนักเรียน</h2>
+                    <p class="text-gray-600">เพิ่ม ลบ หรือแก้ไขข้อมูลนักเรียน</p>
+                </div>
+                
+                <div class="mb-8">
+                    <div class="flex gap-4">
+                        <input type="text" id="newStudentName" placeholder="ชื่อ-นามสกุล นักเรียนใหม่" class="flex-1 px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-green-100 focus:border-green-500 transition-all">
+                        <button onclick="addStudent()" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-4 rounded-xl font-semibold hover:from-green-600 hover:to-green-700 transform hover:scale-105 transition-all">
+                            ➕ เพิ่ม
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid gap-4" id="studentsList">
+                    <div class="text-center py-12 text-gray-500">
+                        <div class="text-6xl mb-4">👨‍🎓</div>
+                        <p class="text-lg">ยังไม่มีนักเรียนในระบบ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-md mx-4 text-center success-animation">
+            <div class="text-6xl mb-4">🎉</div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">สำเร็จ!</h3>
+            <p class="text-gray-600 mb-6" id="successMessage">บันทึกข้อมูลเรียบร้อยแล้ว</p>
+            <button onclick="closeSuccessModal()" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-xl font-semibold hover:from-blue-600 hover:to-purple-700 transition-all">
+                ตกลง
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data
+        let assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+        let students = JSON.parse(localStorage.getItem('students')) || [
+            'นายสมชาย ใจดี',
+            'นางสาวสมหญิง รักเรียน', 
+            'นายวิชัย เก่งมาก',
+            'นางสาวนิดา ขยันดี',
+            'นายประยุทธ์ ฉลาดเฉียบ',
+            'นางสาวพิมพ์ใจ สวยงาม',
+            'นายธนากร เทคโนโลยี'
+        ];
+
+        // Initialize the system
+        function init() {
+            updateStudentDropdown();
+            updateAssignmentsTable();
+            updateTotalCount();
+            updateStudentsList();
+            updateStatistics();
+            
+            // Set today's date as default
+            document.getElementById('submissionDate').value = new Date().toISOString().split('T')[0];
+            
+            // Add search functionality
+            document.getElementById('searchAssignments').addEventListener('input', filterAssignments);
+        }
+
+        // Tab management with smooth animations
+        function showTab(tabName) {
+            // Remove active state from all nav cards
+            document.querySelectorAll('.nav-card').forEach(card => {
+                card.classList.remove('bg-blue-500', 'text-white');
+                card.classList.add('bg-white', 'text-gray-700', 'border-2', 'border-gray-200');
+            });
+            
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + 'Content').classList.add('active');
+            
+            // Add active state to selected nav card
+            const activeCard = document.getElementById(tabName + 'Tab');
+            activeCard.classList.remove('bg-white', 'text-gray-700', 'border-2', 'border-gray-200');
+            activeCard.classList.add('bg-blue-500', 'text-white');
+            
+            // Update statistics when stats tab is shown
+            if (tabName === 'stats') {
+                updateStatistics();
+            }
+        }
+
+        // Update student dropdown
+        function updateStudentDropdown() {
+            const dropdown = document.getElementById('studentName');
+            dropdown.innerHTML = '<option value="">เลือกนักเรียน</option>';
+            
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student;
+                option.textContent = student;
+                dropdown.appendChild(option);
+            });
+        }
+
+        // Handle form submission with success modal
+        document.getElementById('assignmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const assignment = {
+                id: Date.now(),
+                studentName: document.getElementById('studentName').value,
+                type: document.getElementById('assignmentType').value,
+                title: document.getElementById('assignmentTitle').value,
+                description: document.getElementById('assignmentDescription').value,
+                submissionDate: document.getElementById('submissionDate').value,
+                score: document.getElementById('score').value,
+                timeSpent: document.getElementById('timeSpent').value,
+                notes: document.getElementById('notes').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            assignments.push(assignment);
+            localStorage.setItem('assignments', JSON.stringify(assignments));
+            
+            // Reset form
+            this.reset();
+            document.getElementById('submissionDate').value = new Date().toISOString().split('T')[0];
+            
+            // Update displays
+            updateAssignmentsTable();
+            updateTotalCount();
+            updateStatistics();
+            
+            // Show success modal
+            showSuccessModal('บันทึกงานเรียบร้อยแล้ว! 🎉');
+        });
+
+        // Success modal functions
+        function showSuccessModal(message) {
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.add('hidden');
+        }
+
+        // Update assignments table with enhanced styling
+        function updateAssignmentsTable() {
+            const tbody = document.getElementById('assignmentsTable');
+            
+            if (assignments.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                            <div class="text-6xl mb-4">📭</div>
+                            <p class="text-lg">ยังไม่มีงานในระบบ</p>
+                            <p class="text-sm">เริ่มส่งงานแรกของคุณกันเถอะ!</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = assignments.map((assignment, index) => `
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">${index + 1}</td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">${assignment.studentName}</div>
+                        <div class="text-xs text-gray-500">${assignment.type}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">${assignment.title}</div>
+                        ${assignment.timeSpent ? `<div class="text-xs text-blue-600">⏱️ ${assignment.timeSpent} ชั่วโมง</div>` : ''}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${new Date(assignment.submissionDate).toLocaleDateString('th-TH')}</td>
+                    <td class="px-6 py-4">
+                        ${assignment.score ? 
+                            `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getScoreColor(assignment.score)}">
+                                ⭐ ${assignment.score} คะแนน
+                            </span>` : 
+                            '<span class="text-gray-400 text-xs">ยังไม่ให้คะแนน</span>'
+                        }
+                    </td>
+                    <td class="px-6 py-4">
+                        <button onclick="viewAssignment(${assignment.id})" class="text-blue-600 hover:text-blue-800 text-sm mr-3">👁️ ดู</button>
+                        <button onclick="deleteAssignment(${assignment.id})" class="text-red-600 hover:text-red-800 text-sm">🗑️ ลบ</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Get score color based on score value
+        function getScoreColor(score) {
+            if (score >= 80) return 'bg-green-100 text-green-800';
+            if (score >= 70) return 'bg-yellow-100 text-yellow-800';
+            if (score >= 60) return 'bg-orange-100 text-orange-800';
+            return 'bg-red-100 text-red-800';
+        }
+
+        // Filter assignments based on search
+        function filterAssignments() {
+            const searchTerm = document.getElementById('searchAssignments').value.toLowerCase();
+            const filteredAssignments = assignments.filter(assignment => 
+                assignment.studentName.toLowerCase().includes(searchTerm) ||
+                assignment.title.toLowerCase().includes(searchTerm) ||
+                assignment.type.toLowerCase().includes(searchTerm)
+            );
+            
+            const tbody = document.getElementById('assignmentsTable');
+            if (filteredAssignments.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                            <div class="text-6xl mb-4">🔍</div>
+                            <p class="text-lg">ไม่พบงานที่ค้นหา</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = filteredAssignments.map((assignment, index) => `
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">${index + 1}</td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">${assignment.studentName}</div>
+                        <div class="text-xs text-gray-500">${assignment.type}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">${assignment.title}</div>
+                        ${assignment.timeSpent ? `<div class="text-xs text-blue-600">⏱️ ${assignment.timeSpent} ชั่วโมง</div>` : ''}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${new Date(assignment.submissionDate).toLocaleDateString('th-TH')}</td>
+                    <td class="px-6 py-4">
+                        ${assignment.score ? 
+                            `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getScoreColor(assignment.score)}">
+                                ⭐ ${assignment.score} คะแนน
+                            </span>` : 
+                            '<span class="text-gray-400 text-xs">ยังไม่ให้คะแนน</span>'
+                        }
+                    </td>
+                    <td class="px-6 py-4">
+                        <button onclick="viewAssignment(${assignment.id})" class="text-blue-600 hover:text-blue-800 text-sm mr-3">👁️ ดู</button>
+                        <button onclick="deleteAssignment(${assignment.id})" class="text-red-600 hover:text-red-800 text-sm">🗑️ ลบ</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // View assignment details
+        function viewAssignment(id) {
+            const assignment = assignments.find(a => a.id === id);
+            if (!assignment) return;
+            
+            alert(`📋 รายละเอียดงาน\n\n` +
+                  `👤 นักเรียน: ${assignment.studentName}\n` +
+                  `📚 ประเภท: ${assignment.type}\n` +
+                  `📋 หัวข้อ: ${assignment.title}\n` +
+                  `📝 รายละเอียด: ${assignment.description || 'ไม่มี'}\n` +
+                  `📅 วันที่ส่ง: ${new Date(assignment.submissionDate).toLocaleDateString('th-TH')}\n` +
+                  `⭐ คะแนน: ${assignment.score || 'ยังไม่ให้คะแนน'}\n` +
+                  `⏱️ เวลาที่ใช้: ${assignment.timeSpent ? assignment.timeSpent + ' ชั่วโมง' : 'ไม่ระบุ'}\n` +
+                  `💭 หมายเหตุ: ${assignment.notes || 'ไม่มี'}`);
+        }
+
+        // Delete assignment
+        function deleteAssignment(id) {
+            if (confirm('คุณต้องการลบงานนี้หรือไม่? 🗑️')) {
+                assignments = assignments.filter(assignment => assignment.id !== id);
+                localStorage.setItem('assignments', JSON.stringify(assignments));
+                updateAssignmentsTable();
+                updateTotalCount();
+                updateStatistics();
+                showSuccessModal('ลบงานเรียบร้อยแล้ว! ✅');
+            }
+        }
+
+        // Update total count
+        function updateTotalCount() {
+            document.getElementById('totalAssignments').textContent = assignments.length;
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalSubmissions = assignments.length;
+            const scoredAssignments = assignments.filter(a => a.score);
+            const averageScore = scoredAssignments.length > 0 ? 
+                (scoredAssignments.reduce((sum, a) => sum + parseInt(a.score), 0) / scoredAssignments.length).toFixed(1) : 0;
+            
+            const uniqueStudents = [...new Set(assignments.map(a => a.studentName))].length;
+            
+            const oneWeekAgo = new Date();
+            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+            const thisWeekSubmissions = assignments.filter(a => new Date(a.submissionDate) >= oneWeekAgo).length;
+            
+            document.getElementById('totalSubmissions').textContent = totalSubmissions;
+            document.getElementById('averageScore').textContent = averageScore;
+            document.getElementById('activeStudents').textContent = uniqueStudents;
+            document.getElementById('thisWeekSubmissions').textContent = thisWeekSubmissions;
+            
+            // Update type statistics
+            updateTypeStatistics();
+        }
+
+        // Update type statistics
+        function updateTypeStatistics() {
+            const typeStats = {};
+            assignments.forEach(assignment => {
+                const type = assignment.type;
+                if (!typeStats[type]) {
+                    typeStats[type] = { count: 0, totalScore: 0, scoredCount: 0 };
+                }
+                typeStats[type].count++;
+                if (assignment.score) {
+                    typeStats[type].totalScore += parseInt(assignment.score);
+                    typeStats[type].scoredCount++;
+                }
+            });
+            
+            const typeStatsContainer = document.getElementById('typeStats');
+            if (Object.keys(typeStats).length === 0) {
+                typeStatsContainer.innerHTML = '<p class="text-gray-500 text-center py-8">ยังไม่มีข้อมูลสถิติ</p>';
+                return;
+            }
+            
+            typeStatsContainer.innerHTML = Object.entries(typeStats).map(([type, stats]) => {
+                const avgScore = stats.scoredCount > 0 ? (stats.totalScore / stats.scoredCount).toFixed(1) : 'N/A';
+                return `
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
+                        <div>
+                            <div class="font-medium text-gray-800">${type}</div>
+                            <div class="text-sm text-gray-600">${stats.count} งาน</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-lg font-bold text-blue-600">${avgScore}</div>
+                            <div class="text-xs text-gray-500">คะแนนเฉลี่ย</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Add new student
+        function addStudent() {
+            const newStudentName = document.getElementById('newStudentName').value.trim();
+            if (!newStudentName) {
+                alert('กรุณาใส่ชื่อนักเรียน 👤');
+                return;
+            }
+            
+            if (students.includes(newStudentName)) {
+                alert('นักเรียนคนนี้มีอยู่ในระบบแล้ว ❌');
+                return;
+            }
+            
+            students.push(newStudentName);
+            localStorage.setItem('students', JSON.stringify(students));
+            
+            document.getElementById('newStudentName').value = '';
+            updateStudentDropdown();
+            updateStudentsList();
+            updateStatistics();
+            
+            showSuccessModal(`เพิ่มนักเรียน "${newStudentName}" เรียบร้อยแล้ว! 👨‍🎓`);
+        }
+
+        // Update students list
+        function updateStudentsList() {
+            const studentsList = document.getElementById('studentsList');
+            
+            if (students.length === 0) {
+                studentsList.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <div class="text-6xl mb-4">👨‍🎓</div>
+                        <p class="text-lg">ยังไม่มีนักเรียนในระบบ</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            studentsList.innerHTML = students.map(student => {
+                const studentAssignments = assignments.filter(a => a.studentName === student);
+                const avgScore = studentAssignments.filter(a => a.score).length > 0 ? 
+                    (studentAssignments.filter(a => a.score).reduce((sum, a) => sum + parseInt(a.score), 0) / studentAssignments.filter(a => a.score).length).toFixed(1) : 'N/A';
+                
+                return `
+                    <div class="flex justify-between items-center p-6 border-2 border-gray-200 rounded-2xl hover:border-blue-300 transition-all card-hover">
+                        <div>
+                            <div class="font-semibold text-lg text-gray-800">👤 ${student}</div>
+                            <div class="text-sm text-gray-600">
+                                📊 งานที่ส่ง: ${studentAssignments.length} งาน | 
+                                ⭐ คะแนนเฉลี่ย: ${avgScore}
+                            </div>
+                        </div>
+                        <button onclick="removeStudent('${student}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition-all">
+                            🗑️ ลบ
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Remove student
+        function removeStudent(studentName) {
+            if (confirm(`คุณต้องการลบนักเรียน "${studentName}" หรือไม่? 🗑️\n\n⚠️ หมายเหตุ: งานทั้งหมดของนักเรียนคนนี้จะยังคงอยู่ในระบบ`)) {
+                students = students.filter(student => student !== studentName);
+                localStorage.setItem('students', JSON.stringify(students));
+                updateStudentDropdown();
+                updateStudentsList();
+                updateStatistics();
+                showSuccessModal(`ลบนักเรียน "${studentName}" เรียบร้อยแล้ว! ✅`);
+            }
+        }
+
+        // Initialize the system when page loads
+        init();
+
+        // Close modal when clicking outside
+        document.getElementById('successModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSuccessModal();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'971f38fbf63674f2',t:'MTc1NTY2NDkzMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
